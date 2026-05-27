@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vijor — Flag Simulation</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-text-primary: #1a1a1a;
+      --color-text-secondary: #666;
+      --color-background-primary: #fff;
+      --color-background-secondary: #e8e8e8;
+      --color-border-secondary: #ccc;
+      --border-radius-lg: 8px;
+      --border-radius-md: 5px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --color-text-primary: #e8e8e8;
+        --color-text-secondary: #999;
+        --color-background-primary: #1a1a1a;
+        --color-background-secondary: #2a2a2a;
+        --color-border-secondary: #444;
+      }
+      body { background: #111; }
+    }
+    body { font-family: system-ui, sans-serif; padding: 1rem; }
+    #wrap { padding: .5rem 0; }
+    #c { display: block; width: 100%; height: 320px; border-radius: var(--border-radius-lg); }
+    .row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+    .row label { font-size: 12px; color: var(--color-text-secondary); min-width: 80px; }
+    .row input[type=range] { flex: 1; }
+    .row span { font-size: 12px; font-weight: 500; min-width: 44px; color: var(--color-text-primary); }
+    .row select { font-size: 12px; padding: 2px 5px; border-radius: 4px; border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-primary); }
+    .flags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
+    .fb { font-size: 11px; padding: 3px 9px; cursor: pointer; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: transparent; color: var(--color-text-primary); }
+    .fb.on { background: var(--color-background-secondary); }
+  </style>
+</head>
+<body>
+  <div id="wrap">
+    <canvas id="c"></canvas>
+    <div class="row">
+      <label>Rings</label>
+      <select id="sRings">
+        <option value="2">2 (top + bottom)</option>
+        <option value="3" selected>3 (top, mid, bottom)</option>
+        <option value="4">4</option>
+        <option value="5">5</option>
+      </select>
+    </div>
+    <div class="row"><label>Wind</label><input type="range" id="rWind" min="0" max="100" value="40" step="1"><span id="oWind">40</span></div>
+    <div class="row"><label>Wind angle</label><input type="range" id="rAngle" min="-75" max="75" value="0" step="1"><span id="oAngle">0°</span></div>
+    <div class="row"><label>Gravity</label><input type="range" id="rGrav" min="0" max="40" value="11" step="1"><span id="oGrav">11</span></div>
+    <div class="row"><label>Stiffness</label><input type="range" id="rStiff" min="1" max="25" value="15" step="1"><span id="oStiff">15</span></div>
+    <div class="row">
+      <label>Custom flag</label>
+      <input type="file" id="flagFile" accept="image/*,.svg" style="font-size:12px;flex:1">
+    </div>
+    <div class="flags" id="flagBtns">
+      <button class="fb on" data-f="pl">Poland</button>
+      <button class="fb" data-f="fr">France</button>
+      <button class="fb" data-f="de">Germany</button>
+      <button class="fb" data-f="jp">Japan</button>
+      <button class="fb" data-f="eu">EU</button>
+      <button class="fb" data-f="ua">Ukraine</button>
+      <button class="fb" data-f="hr">Croatia</button>
+      <button class="fb" data-f="nl">Netherlands</button>
+    </div>
+  </div>
+  <script src="./three.min.js"></script>
+  <script type="importmap">
+  { "imports": { "three": "./src/three-shim.js" } }
+  </script>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

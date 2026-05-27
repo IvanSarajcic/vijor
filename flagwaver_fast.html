@@ -1,0 +1,259 @@
+
+<style>
+  #wrap{padding:.5rem 0}
+  #c{display:block;width:100%;height:320px;border-radius:var(--border-radius-lg)}
+  .row{display:flex;align-items:center;gap:8px;margin-top:6px}
+  .row label{font-size:12px;color:var(--color-text-secondary);min-width:80px}
+  .row input[type=range]{flex:1}
+  .row span{font-size:12px;font-weight:500;min-width:44px;color:var(--color-text-primary)}
+  .row select{font-size:12px;padding:2px 5px;border-radius:4px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)}
+  .flags{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+  .fb{font-size:11px;padding:3px 9px;cursor:pointer;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-primary)}
+  .fb.on{background:var(--color-background-secondary)}
+</style>
+
+<div id="wrap">
+  <canvas id="c"></canvas>
+  <div class="row">
+    <label>Rings</label>
+    <select id="sRings">
+      <option value="2">2 (top + bottom)</option>
+      <option value="3" selected>3 (top, mid, bottom)</option>
+      <option value="4">4</option>
+      <option value="5">5</option>
+    </select>
+  </div>
+  <div class="row"><label>Wind</label><input type="range" id="rWind" min="0" max="100" value="40" step="1"><span id="oWind">40</span></div>
+  <div class="row"><label>Wind angle</label><input type="range" id="rAngle" min="-75" max="75" value="0" step="1"><span id="oAngle">0°</span></div>
+  <div class="row"><label>Gravity</label><input type="range" id="rGrav" min="0" max="40" value="11" step="1"><span id="oGrav">11</span></div>
+  <div class="row"><label>Stiffness</label><input type="range" id="rStiff" min="1" max="25" value="15" step="1"><span id="oStiff">15</span></div>
+  <div class="flags" id="flagBtns">
+    <button class="fb on" data-f="pl">Poland</button>
+    <button class="fb" data-f="fr">France</button>
+    <button class="fb" data-f="de">Germany</button>
+    <button class="fb" data-f="jp">Japan</button>
+    <button class="fb" data-f="eu">EU</button>
+    <button class="fb" data-f="ua">Ukraine</button>
+    <button class="fb" data-f="hr">Croatia</button>
+    <button class="fb" data-f="nl">Netherlands</button>
+  </div>
+</div>
+
+
+<script src="three.min.js"></script>
+<script>
+(function(){
+  if(typeof THREE==='undefined') return;
+
+  // ── reduced resolution: was 30×20, now 18×12 ──
+  const COLS=18, ROWS=12;
+  const FW=2.2, FH=FW*(ROWS/COLS);
+  // ── reduced substeps: was 18×5, now 8×3 ──
+  const SUBSTEPS=8, CITERS=3;
+  const DT=1/60, SDT=DT/SUBSTEPS;
+
+  let windPow=40, windAngle=0, gravPow=11, stiffness=15, numRings=3;
+
+  const canvas=document.getElementById('c');
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5)); // cap pixel ratio
+  renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
+  renderer.setClearColor(0x7aafc8);
+
+  const scene=new THREE.Scene();
+  scene.fog=new THREE.FogExp2(0x9ac2d8,0.042);
+
+  const camera=new THREE.PerspectiveCamera(42,canvas.clientWidth/canvas.clientHeight,0.1,80);
+  camera.position.set(2.6,0.3,4.4);
+  camera.lookAt(1.2,0.2,0);
+
+  scene.add(new THREE.AmbientLight(0xffffff,0.55));
+  const sun=new THREE.DirectionalLight(0xfff5e0,1.1);
+  sun.position.set(6,10,5); scene.add(sun);
+  const fill=new THREE.DirectionalLight(0xc0d8f0,0.35);
+  fill.position.set(-5,2,-3); scene.add(fill);
+
+  const poleH=5.6;
+  scene.add(Object.assign(
+    new THREE.Mesh(new THREE.CylinderGeometry(0.022,0.028,poleH,8),
+      new THREE.MeshStandardMaterial({color:0x999999,roughness:0.3,metalness:0.8})),
+    {position:{x:0,y:poleH/2-2.1,z:0}}
+  ));
+  scene.add(Object.assign(
+    new THREE.Mesh(new THREE.PlaneGeometry(40,40),
+      new THREE.MeshStandardMaterial({color:0x3d7535,roughness:0.95})),
+    {rotation:{x:-Math.PI/2,y:0,z:0},position:{x:0,y:-2.1,z:0}}
+  ));
+
+  // ring visuals
+  const ringMat=new THREE.MeshStandardMaterial({color:0xcccccc,roughness:0.3,metalness:0.9});
+  const ringMeshes=Array.from({length:5},()=>{
+    const m=new THREE.Mesh(new THREE.TorusGeometry(0.055,0.011,7,14),ringMat);
+    m.rotation.y=Math.PI/2; scene.add(m); return m;
+  });
+
+  function makeTexture(key){
+    const tc=document.createElement('canvas');
+    tc.width=256; tc.height=Math.round(256*ROWS/COLS); // smaller texture too
+    const g=tc.getContext('2d'),W=tc.width,H=tc.height;
+    ({
+      pl:()=>{ g.fillStyle='#fff';g.fillRect(0,0,W,H/2);g.fillStyle='#DC143C';g.fillRect(0,H/2,W,H/2); },
+      fr:()=>{ g.fillStyle='#002395';g.fillRect(0,0,W/3,H);g.fillStyle='#fff';g.fillRect(W/3,0,W/3,H);g.fillStyle='#ED2939';g.fillRect(W*2/3,0,W/3,H); },
+      de:()=>{ g.fillStyle='#000';g.fillRect(0,0,W,H/3);g.fillStyle='#DD0000';g.fillRect(0,H/3,W,H/3);g.fillStyle='#FFCE00';g.fillRect(0,H*2/3,W,H/3); },
+      jp:()=>{ g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#BC002D';g.beginPath();g.arc(W/2,H/2,H*0.29,0,Math.PI*2);g.fill(); },
+      eu:()=>{
+        g.fillStyle='#003399';g.fillRect(0,0,W,H);g.fillStyle='#FFCC00';
+        for(let i=0;i<12;i++){
+          const a=i/12*Math.PI*2-Math.PI/2,r=H*0.31,sx=W/2+Math.cos(a)*r,sy=H/2+Math.sin(a)*r;
+          g.save();g.translate(sx,sy);g.beginPath();
+          for(let j=0;j<5;j++){const b=j*Math.PI*4/5-Math.PI/2;g.lineTo(Math.cos(b)*H*0.065,Math.sin(b)*H*0.065);g.lineTo(Math.cos(b+Math.PI*2/5)*H*0.028,Math.sin(b+Math.PI*2/5)*H*0.028);}
+          g.closePath();g.fill();g.restore();
+        }
+      },
+      ua:()=>{ g.fillStyle='#005BBB';g.fillRect(0,0,W,H/2);g.fillStyle='#FFD500';g.fillRect(0,H/2,W,H/2); },
+      hr:()=>{
+        g.fillStyle='#FF0000';g.fillRect(0,0,W,H/3);g.fillStyle='#fff';g.fillRect(0,H/3,W,H/3);g.fillStyle='#0000FF';g.fillRect(0,H*2/3,W,H/3);
+        const s=H*0.19,cx=W/2-s/2,cy=H/2-s/2;
+        for(let r=0;r<5;r++)for(let c=0;c<5;c++){g.fillStyle=(r+c)%2===0?'#FF0000':'#fff';g.fillRect(cx+c*s/5,cy+r*s/5,s/5,s/5);}
+      },
+      nl:()=>{ g.fillStyle='#AE1C28';g.fillRect(0,0,W,H/3);g.fillStyle='#fff';g.fillRect(0,H/3,W,H/3);g.fillStyle='#21468B';g.fillRect(0,H*2/3,W,H/3); },
+    })[key]();
+    return new THREE.CanvasTexture(tc);
+  }
+
+  const vCount=(COLS+1)*(ROWS+1);
+  const px=new Float32Array(vCount),py=new Float32Array(vCount),pz=new Float32Array(vCount);
+  const ox=new Float32Array(vCount),oy=new Float32Array(vCount),oz=new Float32Array(vCount);
+  const pinned=new Uint8Array(vCount);
+  function vtx(c,r){return r*(COLS+1)+c;}
+
+  function getPinnedRows(n){
+    return Array.from({length:n},(_,i)=>Math.round(i/(n-1)*ROWS));
+  }
+
+  function initParticles(){
+    const ps=new Set(getPinnedRows(numRings));
+    for(let r=0;r<=ROWS;r++) for(let c=0;c<=COLS;c++){
+      const i=vtx(c,r);
+      px[i]=ox[i]=(c/COLS)*FW;
+      py[i]=oy[i]=-(r/ROWS)*FH+FH/2;
+      pz[i]=oz[i]=0;
+      pinned[i]=(c===0&&ps.has(r))?1:0;
+    }
+  }
+
+  const restH=FW/COLS, restV=FH/ROWS, restD=Math.sqrt(restH*restH+restV*restV);
+  const cA=[],cB=[],cR=[];
+  for(let r=0;r<=ROWS;r++) for(let c=0;c<=COLS;c++){
+    if(c<COLS)          { cA.push(vtx(c,r));   cB.push(vtx(c+1,r));   cR.push(restH); }
+    if(r<ROWS)          { cA.push(vtx(c,r));   cB.push(vtx(c,r+1));   cR.push(restV); }
+    if(c<COLS&&r<ROWS)  { cA.push(vtx(c,r));   cB.push(vtx(c+1,r+1)); cR.push(restD);
+                          cA.push(vtx(c+1,r)); cB.push(vtx(c,r+1));   cR.push(restD); }
+    if(c+2<=COLS)       { cA.push(vtx(c,r));   cB.push(vtx(c+2,r));   cR.push(restH*2); }
+    if(r+2<=ROWS)       { cA.push(vtx(c,r));   cB.push(vtx(c,r+2));   cR.push(restV*2); }
+  }
+  const nC=cA.length;
+
+  const geo=new THREE.BufferGeometry();
+  const posAttr=new THREE.BufferAttribute(new Float32Array(vCount*3),3);
+  posAttr.setUsage(THREE.DynamicDrawUsage);
+  geo.setAttribute('position',posAttr);
+  const uvs=new Float32Array(vCount*2);
+  for(let r=0;r<=ROWS;r++) for(let c=0;c<=COLS;c++){
+    uvs[vtx(c,r)*2]=c/COLS; uvs[vtx(c,r)*2+1]=1-r/ROWS;
+  }
+  geo.setAttribute('uv',new THREE.BufferAttribute(uvs,2));
+  const triIdx=[];
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
+    const a=vtx(c,r),b=vtx(c+1,r),d=vtx(c,r+1),e=vtx(c+1,r+1);
+    triIdx.push(a,b,e,a,e,d);
+  }
+  geo.setIndex(triIdx);
+  geo.computeVertexNormals();
+
+  let mat=new THREE.MeshStandardMaterial({map:makeTexture('pl'),side:THREE.DoubleSide,roughness:0.82});
+  const mesh=new THREE.Mesh(geo,mat);
+  mesh.position.set(0.05,FH/2+0.18,0);
+  scene.add(mesh);
+
+  initParticles();
+
+  let time=0;
+
+  function stepVerlet(dt){
+    const grav=gravPow*0.011*dt*dt;
+    const wSpeed=windPow*0.0013;
+    const wRad=windAngle*Math.PI/180;
+    const wx=Math.cos(wRad)*wSpeed, wz=Math.sin(wRad)*wSpeed;
+    const dt2=dt*dt, t=time*1.9;
+    for(let i=0;i<vCount;i++){
+      if(pinned[i]) continue;
+      const col=i%(COLS+1), cf=col/COLS;
+      const turb=(Math.sin(px[i]*3.2+t)*Math.cos(py[i]*2.1+t*0.75)+Math.sin(px[i]*6.1+t*1.5+pz[i]*2.0)*0.45)*windPow*0.00005;
+      const vx=px[i]-ox[i],vy=py[i]-oy[i],vz=pz[i]-oz[i];
+      ox[i]=px[i]; oy[i]=py[i]; oz[i]=pz[i];
+      px[i]+=vx*0.987+(wx+turb)*cf*dt2;
+      py[i]+=vy*0.987-grav;
+      pz[i]+=vz*0.987+(wz+turb*0.6)*cf*dt2;
+    }
+  }
+
+  function satisfyConstraints(){
+    const k=stiffness/15;
+    for(let iter=0;iter<CITERS;iter++){
+      for(let i=0;i<nC;i++){
+        const ia=cA[i],ib=cB[i],rest=cR[i];
+        const dx=px[ib]-px[ia],dy=py[ib]-py[ia],dz=pz[ib]-pz[ia];
+        const diff=(Math.sqrt(dx*dx+dy*dy+dz*dz)-rest)/(Math.sqrt(dx*dx+dy*dy+dz*dz)+1e-9)*0.5*k;
+        const ex=diff*dx,ey=diff*dy,ez=diff*dz;
+        if(!pinned[ia]){px[ia]+=ex;py[ia]+=ey;pz[ia]+=ez;}
+        if(!pinned[ib]){px[ib]-=ex;py[ib]-=ey;pz[ib]-=ez;}
+      }
+    }
+  }
+
+  function updateRings(){
+    const rows=getPinnedRows(numRings);
+    ringMeshes.forEach((m,i)=>{
+      if(i<numRings){
+        const vi=vtx(0,rows[i]);
+        m.position.set(mesh.position.x+px[vi],mesh.position.y+py[vi],mesh.position.z+pz[vi]);
+        m.visible=true;
+      } else m.visible=false;
+    });
+  }
+
+  function loop(){
+    requestAnimationFrame(loop);
+    time+=DT;
+    for(let s=0;s<SUBSTEPS;s++){ stepVerlet(SDT); satisfyConstraints(); }
+    for(let i=0;i<vCount;i++) posAttr.setXYZ(i,px[i],py[i],pz[i]);
+    posAttr.needsUpdate=true;
+    geo.computeVertexNormals();
+    updateRings();
+    renderer.render(scene,camera);
+  }
+  loop();
+
+  new ResizeObserver(()=>{
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
+  }).observe(canvas);
+
+  function bind(id,cb,suffix=''){
+    const el=document.getElementById(id),out=document.getElementById(id.replace('r','o'));
+    el.addEventListener('input',()=>{cb(+el.value);out.textContent=el.value+suffix;});
+  }
+  bind('rWind',v=>windPow=v); bind('rAngle',v=>windAngle=v,'°');
+  bind('rGrav',v=>gravPow=v); bind('rStiff',v=>stiffness=v);
+
+  document.getElementById('sRings').addEventListener('change',e=>{
+    numRings=+e.target.value; initParticles();
+  });
+  document.getElementById('flagBtns').addEventListener('click',e=>{
+    const b=e.target.closest('[data-f]'); if(!b) return;
+    document.querySelectorAll('.fb').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); mat.map=makeTexture(b.dataset.f); mat.map.needsUpdate=true;
+  });
+})();
+</script>
