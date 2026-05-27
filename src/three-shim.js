@@ -6,5 +6,5 @@ export const {
   AmbientLight, DirectionalLight,
   Mesh, CylinderGeometry, PlaneGeometry, TorusGeometry, BufferGeometry,
   BufferAttribute, DynamicDrawUsage,
-  MeshStandardMaterial, CanvasTexture, DoubleSide, TextureLoader,
+  MeshStandardMaterial, CanvasTexture, DoubleSide, TextureLoader, SphereGeometry,
 } = THREE;

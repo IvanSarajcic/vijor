@@ -45,15 +45,15 @@ for (let r = 0; r <= ROWS; r++) for (let c = 0; c <= COLS; c++) {
   if (c < COLS)             { cA.push(vtx(c,r));   cB.push(vtx(c+1,r));   cR.push(restH); cK.push(1.0); }
   if (r < ROWS)             { cA.push(vtx(c,r));   cB.push(vtx(c,r+1));   cR.push(restV); cK.push(1.0); }
   if (c < COLS && r < ROWS) {
-    cA.push(vtx(c,r));   cB.push(vtx(c+1,r+1)); cR.push(restD); cK.push(0.9);
-    cA.push(vtx(c+1,r)); cB.push(vtx(c,r+1));   cR.push(restD); cK.push(0.9);
+    cA.push(vtx(c,r));   cB.push(vtx(c+1,r+1)); cR.push(restD); cK.push(0.55);
+    cA.push(vtx(c+1,r)); cB.push(vtx(c,r+1));   cR.push(restD); cK.push(0.55);
   }
-  if (c + 2 <= COLS) { cA.push(vtx(c,r)); cB.push(vtx(c+2,r)); cR.push(restH*2); cK.push(0.12); }
-  if (r + 2 <= ROWS) { cA.push(vtx(c,r)); cB.push(vtx(c,r+2)); cR.push(restV*2); cK.push(0.12); }
+  if (c + 2 <= COLS) { cA.push(vtx(c,r)); cB.push(vtx(c+2,r)); cR.push(restH*2); cK.push(0.04); }
+  if (r + 2 <= ROWS) { cA.push(vtx(c,r)); cB.push(vtx(c,r+2)); cR.push(restV*2); cK.push(0.04); }
 }
 const nC = cA.length;
 
-const AIR_RESISTANCE = 0.008;
+const AIR_RESISTANCE = 0.004;
 const MAX_VEL = 0.2;
 
 let _gravPow = 11;

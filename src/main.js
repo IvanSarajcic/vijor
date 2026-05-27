@@ -54,10 +54,9 @@ document.getElementById('sRings').addEventListener('change', e => {
   initParticles(numRings);
 });
 
-document.getElementById('flagFile').addEventListener('change', e => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const url = URL.createObjectURL(file);
+document.getElementById('flagUrlLoad').addEventListener('click', () => {
+  const url = document.getElementById('flagUrl').value.trim();
+  if (!url) return;
   document.querySelectorAll('.fb').forEach(x => x.classList.remove('on'));
   flag.setTextureFromURL(url);
 });
@@ -67,6 +66,6 @@ document.getElementById('flagBtns').addEventListener('click', e => {
   if (!b) return;
   document.querySelectorAll('.fb').forEach(x => x.classList.remove('on'));
   b.classList.add('on');
-  document.getElementById('flagFile').value = '';
+  document.getElementById('flagUrl').value = '';
   flag.setTexture(b.dataset.f);
 });

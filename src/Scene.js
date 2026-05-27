@@ -1,5 +1,7 @@
 import * as THREE from 'three';
-import { FH } from './Cloth.js';
+
+export const GROUND_Y = -2.1;
+export const POLE_TOP_Y = 1.9;
 
 export function createScene(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -10,9 +12,10 @@ export function createScene(canvas) {
   const scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(0x9ac2d8, 0.042);
 
+  // camera pulled back slightly and looking up so finial is visible
   const camera = new THREE.PerspectiveCamera(42, canvas.clientWidth / canvas.clientHeight, 0.1, 80);
-  camera.position.set(2.6, 0.3, 4.4);
-  camera.lookAt(1.2, 0.2, 0);
+  camera.position.set(2.8, 0.1, 5.2);
+  camera.lookAt(0.8, 0.7, 0);
 
   scene.add(new THREE.AmbientLight(0xffffff, 0.55));
   const sun = new THREE.DirectionalLight(0xfff5e0, 1.1);
@@ -22,20 +25,29 @@ export function createScene(canvas) {
   fill.position.set(-5, 2, -3);
   scene.add(fill);
 
-  const poleH = 5.6;
-  const pole = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.022, 0.028, poleH, 8),
-    new THREE.MeshStandardMaterial({ color: 0x999999, roughness: 0.3, metalness: 0.8 })
-  );
-  pole.position.set(0, poleH/2 - 2.1, 0);
+  const poleMat = new THREE.MeshStandardMaterial({ color: 0x999999, roughness: 0.3, metalness: 0.8 });
+
+  // pole: from ground to POLE_TOP_Y
+  const poleH = POLE_TOP_Y - GROUND_Y; // 4.0
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.032, poleH, 10), poleMat);
+  pole.position.set(0, GROUND_Y + poleH / 2, 0);
   scene.add(pole);
+
+  // finial: small sphere + short neck cylinder
+  const finialMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.2, metalness: 0.95 });
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.12, 8), finialMat);
+  neck.position.set(0, POLE_TOP_Y + 0.06, 0);
+  scene.add(neck);
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 8), finialMat);
+  ball.position.set(0, POLE_TOP_Y + 0.19, 0);
+  scene.add(ball);
 
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(40, 40),
     new THREE.MeshStandardMaterial({ color: 0x3d7535, roughness: 0.95 })
   );
   ground.rotation.x = -Math.PI / 2;
-  ground.position.set(0, -2.1, 0);
+  ground.position.set(0, GROUND_Y, 0);
   scene.add(ground);
 
   new ResizeObserver(() => {

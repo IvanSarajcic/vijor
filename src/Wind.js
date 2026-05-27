@@ -7,11 +7,9 @@ const TRAVEL_DELAY = 0.45;
 const GUST_PERIOD = 4.0;
 const GUST_AMP = 0.3;
 
-// magnitude scaling (tuned to match original feel at windPow ~40)
-const PUSH_SCALE = 0.0013;
-const AERO_SCALE = 0.0009;
+const PUSH_SCALE = 0.0022;
+const AERO_SCALE = 0.0016;
 const TURB_SCALE = 0.00014;
-const WAVE_PERIOD = 0.7; // faster ripple — was 1.2s
 
 let windPow = 40;
 let windAngle = 0;
@@ -37,10 +35,17 @@ export function computeWindForces(time) {
 
   const gustFreq = (Math.PI * 2) / GUST_PERIOD;
   const gust = 1 + GUST_AMP * Math.sin(time * gustFreq);
-  const steady = windPow * PUSH_SCALE * gust;
 
-  const waveFreq = (Math.PI * 2) / WAVE_PERIOD;
-  const t = time * 2.8; // faster turbulence evolution
+  // force scales as windPow^3.0 — ~16× stronger at 100 vs 40
+  const windCurve = Math.pow(windPow / 40, 3.0) * 40;
+  const steady = windCurve * PUSH_SCALE * gust;
+
+  // wave travels faster in strong wind: period shrinks from 0.7s→0.28s across 0–100
+  const wavePeriod = 0.7 * 40 / Math.max(windPow, 1);
+  const waveFreq = (Math.PI * 2) / wavePeriod;
+
+  // turbulence stays linear (not power-curved) so it doesn't drown the texture at max wind
+  const t = time * (2.8 + windPow * 0.03);
 
   // Step 3 — per-vertex travelling-wave push (always non-negative envelope)
   for (let r = 0; r <= ROWS; r++) {
@@ -61,7 +66,7 @@ export function computeWindForces(time) {
   }
 
   // Step 2 — per-quad aerodynamic drag (face normal · wind), additive
-  const aeroMag = windPow * AERO_SCALE;
+  const aeroMag = windCurve * AERO_SCALE;
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
       const i00 = vtx(c, r), i10 = vtx(c+1, r);

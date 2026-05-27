@@ -50,13 +50,14 @@
         <option value="5">5</option>
       </select>
     </div>
-    <div class="row"><label>Wind</label><input type="range" id="rWind" min="0" max="100" value="40" step="1"><span id="oWind">40</span></div>
+    <div class="row"><label>Wind</label><input type="range" id="rWind" min="0" max="150" value="40" step="1"><span id="oWind">40</span></div>
     <div class="row"><label>Wind angle</label><input type="range" id="rAngle" min="-75" max="75" value="0" step="1"><span id="oAngle">0°</span></div>
     <div class="row"><label>Gravity</label><input type="range" id="rGrav" min="0" max="40" value="11" step="1"><span id="oGrav">11</span></div>
     <div class="row"><label>Stiffness</label><input type="range" id="rStiff" min="1" max="25" value="15" step="1"><span id="oStiff">15</span></div>
     <div class="row">
-      <label>Custom flag</label>
-      <input type="file" id="flagFile" accept="image/*,.svg" style="font-size:12px;flex:1">
+      <label>Flag URL</label>
+      <input type="url" id="flagUrl" placeholder="https://…/flag.svg" style="font-size:12px;flex:1;padding:2px 5px;border-radius:4px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">
+      <button id="flagUrlLoad" class="fb">Load</button>
     </div>
     <div class="flags" id="flagBtns">
       <button class="fb on" data-f="pl">Poland</button>

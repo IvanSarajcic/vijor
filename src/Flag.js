@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { COLS, ROWS, FW, FH, vCount, vtx, px, py, pz, getPinnedRows } from './Cloth.js';
 import { makeTexture } from './flags.js';
+import { POLE_TOP_Y } from './Scene.js';
 
 export class Flag {
   constructor(scene) {
@@ -26,7 +27,8 @@ export class Flag {
 
     this.mat = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.82 });
     this.mesh = new THREE.Mesh(geo, this.mat);
-    this.mesh.position.set(0.05, FH/2 + 0.18, 0);
+    // hoist top ring sits just below the finial
+    this.mesh.position.set(0.05, POLE_TOP_Y - 0.12, 0);
     scene.add(this.mesh);
 
     this.posAttr = posAttr;
