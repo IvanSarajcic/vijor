@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vijor — baked-loop player demo</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, sans-serif; padding: 1.5rem; background: #14181d; color: #e8e8e8; }
+    h1 { font-size: 1.1rem; font-weight: 600; margin-bottom: .25rem; }
+    .meta { font-size: .8rem; color: #8a939c; margin-bottom: 1rem; }
+    .meta b { color: #c9d2da; }
+    canvas { display: block; border-radius: 10px; background: linear-gradient(#86b7d4, #b8d4e6); }
+    #main { width: 560px; height: 420px; max-width: 100%; }
+    .flags { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 4px; }
+    .fb { font-size: 12px; padding: 4px 11px; cursor: pointer; border-radius: 6px; border: 1px solid #3a424b; background: transparent; color: #e8e8e8; }
+    .fb.on { background: #2e3742; border-color: #566270; }
+    .row { display: flex; gap: 8px; margin-top: 8px; max-width: 560px; }
+    .row input { flex: 1; font-size: 12px; padding: 5px 8px; border-radius: 6px; border: 1px solid #3a424b; background: #1c2128; color: #e8e8e8; }
+    h2 { font-size: .85rem; font-weight: 600; margin: 22px 0 8px; color: #aab4be; }
+    .small { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <h1>Vijor — baked-loop player</h1>
+  <p class="meta" id="meta">loading…</p>
+  <p class="meta">data: <a href="?" style="color:#7ab3d9">wave.bin (30fps)</a> · <a href="?data=/wave20.bin" style="color:#7ab3d9">wave20.bin (20fps)</a></p>
+
+  <canvas id="main"></canvas>
+  <div class="flags" id="btns"></div>
+  <div class="row">
+    <input type="url" id="url" placeholder="https://…/flag.svg (any SVG or raster URL)">
+    <button class="fb" id="urlLoad">Load</button>
+  </div>
+
+  <h2>Same 52KB loop reused at any size — no extra downloads</h2>
+  <div class="small">
+    <canvas id="s1" style="width:320px;height:240px"></canvas>
+    <canvas id="s2" style="width:200px;height:150px"></canvas>
+    <canvas id="s3" style="width:120px;height:90px"></canvas>
+  </div>
+
+  <script>
+    window.onerror = (m, s, l, c, e) => { document.getElementById('meta').textContent = 'ERROR: ' + m + ' @ ' + s + ':' + l; };
+    window.onunhandledrejection = e => { document.getElementById('meta').textContent = 'REJECTION: ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason); };
+  </script>
+  <script type="module">
+    import { createFlagWave, loadWaveData } from './src/player.js';
+    import { svgFlags } from './src/flags.js';
+
+    const dataUrl = new URLSearchParams(location.search).get('data') || '/wave.bin';
+    const data = await loadWaveData(dataUrl);       // parse once, share everywhere
+
+    const main = await createFlagWave(document.getElementById('main'), { flag: svgFlags.hr, data });
+    await createFlagWave(document.getElementById('s1'), { flag: svgFlags.eu, data });
+    await createFlagWave(document.getElementById('s2'), { flag: svgFlags.ua, data });
+    await createFlagWave(document.getElementById('s3'), { flag: svgFlags.jp, data });
+
+    // flag buttons
+    const btns = document.getElementById('btns');
+    for (const k of Object.keys(svgFlags)) {
+      const b = document.createElement('button');
+      b.className = 'fb' + (k === 'hr' ? ' on' : '');
+      b.textContent = k.toUpperCase();
+      b.onclick = () => {
+        btns.querySelectorAll('.fb').forEach(x => x.classList.remove('on'));
+        b.classList.add('on');
+        main.setFlag(svgFlags[k]);
+      };
+      btns.appendChild(b);
+    }
+    document.getElementById('urlLoad').onclick = () => {
+      const u = document.getElementById('url').value.trim();
+      if (!u) return;
+      btns.querySelectorAll('.fb').forEach(x => x.classList.remove('on'));
+      main.setFlag(u);
+    };
+
+    // fps meter (global rAF rate = total page cost)
+    let n = 0, t0 = performance.now();
+    (function meter(now) {
+      requestAnimationFrame(meter);
+      n++;
+      if (now - t0 >= 1000) {
+        const size = (data.pos.length / 3 / data.vCount) | 0;
+        document.getElementById('meta').innerHTML =
+          `wave.bin: <b>${data.frames} frames</b> @ ${data.fps}fps · ${data.vCount} verts · ` +
+          `grid ${data.cols}×${data.rows} · page running at <b>${Math.round(n * 1000 / (now - t0))} fps</b>`;
+        n = 0; t0 = now;
+      }
+    })(performance.now());
+  </script>
+</body>
+</html>

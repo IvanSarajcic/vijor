@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(node --version)",
+      "PowerShell(node bake.js)",
+      "PowerShell(npm run dev)",
+      "PowerShell(& \"C:\\\\Program Files \\(x86\\)\\\\Microsoft\\\\Edge\\\\Application\\\\msedge.exe\" --headless=new --disable-gpu --screenshot=\"d:\\\\xampp\\\\htdocs\\\\vijor\\\\_shot.png\" --window-size=760,980 --virtual-time-budget=4000 \"http://localhost:5173/player.html\")",
+      "PowerShell(& \"C:\\\\Program Files \\(x86\\)\\\\Microsoft\\\\Edge\\\\Application\\\\msedge.exe\" --headless --disable-gpu --no-first-run --screenshot=d:\\\\xampp\\\\htdocs\\\\vijor\\\\_shot.png --window-size=760,980 --virtual-time-budget=5000 http://localhost:5173/player.html)",
+      "PowerShell(node bake.js --grav 22 --wind 45)",
+      "PowerShell(& \"C:\\\\Program Files \\(x86\\)\\\\Microsoft\\\\Edge\\\\Application\\\\msedge.exe\" --headless --disable-gpu --no-first-run --screenshot=d:\\\\xampp\\\\htdocs\\\\vijor\\\\_g22.png --window-size=620,560 --virtual-time-budget=5000 http://localhost:5173/player.html)",
+      "PowerShell(& \"C:\\\\Program Files \\(x86\\)\\\\Microsoft\\\\Edge\\\\Application\\\\msedge.exe\" --headless --disable-gpu --no-first-run --screenshot=d:\\\\xampp\\\\htdocs\\\\vijor\\\\_g22.png --window-size=620,560 --virtual-time-budget=8000 http://localhost:5173/player.html; Start-Sleep -Seconds 4; \\(Get-Item d:\\\\xampp\\\\htdocs\\\\vijor\\\\_g22.png\\).Length)",
+      "PowerShell(& \"C:\\\\Program Files \\(x86\\)\\\\Microsoft\\\\Edge\\\\Application\\\\msedge.exe\" --headless --disable-gpu --no-first-run --screenshot=d:\\\\xampp\\\\htdocs\\\\vijor\\\\_err.png --window-size=1200,400 --virtual-time-budget=8000 http://localhost:5173/player.html; Start-Sleep -Seconds 4; \\(Get-Item d:\\\\xampp\\\\htdocs\\\\vijor\\\\_err.png\\).Length)",
+      "PowerShell(node bake.js --grav 22 --wind 40)",
+      "PowerShell(& \"C:\\\\Program Files \\(x86\\)\\\\Microsoft\\\\Edge\\\\Application\\\\msedge.exe\" --headless --disable-gpu --no-first-run --screenshot=d:\\\\xampp\\\\htdocs\\\\vijor\\\\_g22w40.png --window-size=620,560 --virtual-time-budget=8000 http://localhost:5173/player.html)",
+      "PowerShell($ok = $false; for \\($i = 0; $i -lt 5 -and -not $ok; $i++\\) { & \"C:\\\\Program Files \\(x86\\)\\\\Microsoft\\\\Edge\\\\Application\\\\msedge.exe\" --headless --disable-gpu --no-first-run --screenshot=d:\\\\xampp\\\\htdocs\\\\vijor\\\\_g22w40.png --window-size=620,560 --virtual-time-budget=12000 http://localhost:5173/player.html; Start-Sleep -Seconds 4; $len = \\(Get-Item d:\\\\xampp\\\\htdocs\\\\vijor\\\\_g22w40.png\\).Length; Write-Output \"attempt $i size $len\"; $ok = $len -gt 30000 })",
+      "PowerShell(node bake.js --frames 120)",
+      "PowerShell(node bake.js --skip 3 --frames 80 --out public/wave20.bin)",
+      "PowerShell(& \"C:\\\\Program Files \\(x86\\)\\\\Microsoft\\\\Edge\\\\Application\\\\msedge.exe\" --headless --disable-gpu --no-first-run --screenshot=d:\\\\xampp\\\\htdocs\\\\vijor\\\\_smooth.png --window-size=620,560 --virtual-time-budget=12000 http://localhost:5173/player.html 2>$null; Start-Sleep -Seconds 8; \\(Get-Item d:\\\\xampp\\\\htdocs\\\\vijor\\\\_smooth.png\\).Length)",
+      "PowerShell(Start-Sleep -Seconds 6; \\(Get-Item d:\\\\xampp\\\\htdocs\\\\vijor\\\\_smooth.png\\).Length)",
+      "PowerShell($ok = $false; for \\($i = 0; $i -lt 6 -and -not $ok; $i++\\) { & \"C:\\\\Program Files \\(x86\\)\\\\Microsoft\\\\Edge\\\\Application\\\\msedge.exe\" --headless --disable-gpu --no-first-run --screenshot=d:\\\\xampp\\\\htdocs\\\\vijor\\\\_smooth.png --window-size=620,560 --virtual-time-budget=15000 http://localhost:5173/player.html 2>$null | Out-Null; Start-Sleep -Seconds 6; $len = \\(Get-Item d:\\\\xampp\\\\htdocs\\\\vijor\\\\_smooth.png\\).Length; Write-Output \"attempt $i : $len\"; $ok = $len -gt 30000 })",
+      "PowerShell(node --input-type=module -e \"const m = await import\\('./src/player.js'\\); const { readFileSync } = await import\\('node:fs'\\); const buf = readFileSync\\('./public/wave.bin'\\); const d = await m.loadWaveData\\(buf.buffer.slice\\(buf.byteOffset, buf.byteOffset + buf.byteLength\\)\\); console.log\\('module OK, data OK:', d.frames, 'frames @', d.fps, 'fps,', d.vCount, 'verts, finite:', d.pos.every\\(Number.isFinite\\)\\);\")"
+    ]
+  }
+}
