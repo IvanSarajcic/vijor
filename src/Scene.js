@@ -1,7 +1,11 @@
 import * as THREE from 'three';
 
-export const GROUND_Y = -2.1;
-export const POLE_TOP_Y = 1.9;
+export const GROUND_Y = -2.4;
+// raised by ~1/4 flag height so the finial clears the top of the flag
+export const POLE_TOP_Y = 2.27;
+// how far the flag's top hangs below the pole top — the single knob for
+// finial-vs-flag spacing (larger = flag lower / more gap under the finial)
+export const FLAG_DROP = 0.7;
 
 export function createScene(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });

@@ -4,7 +4,8 @@ export default THREE;
 export const {
   WebGLRenderer, Scene, PerspectiveCamera, FogExp2,
   AmbientLight, DirectionalLight,
-  Mesh, CylinderGeometry, PlaneGeometry, TorusGeometry, BufferGeometry,
+  Mesh, Line, LineBasicMaterial,
+  CylinderGeometry, PlaneGeometry, TorusGeometry, BufferGeometry,
   BufferAttribute, DynamicDrawUsage,
   MeshStandardMaterial, CanvasTexture, DoubleSide, TextureLoader, SphereGeometry,
 } = THREE;

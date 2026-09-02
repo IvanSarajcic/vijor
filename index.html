@@ -42,6 +42,13 @@
   <div id="wrap">
     <canvas id="c"></canvas>
     <div class="row">
+      <label>Mount</label>
+      <select id="sMount">
+        <option value="rings" selected>Rings (fixed)</option>
+        <option value="halyard">Rope (2 carabiners)</option>
+      </select>
+    </div>
+    <div class="row" id="ringsRow">
       <label>Rings</label>
       <select id="sRings">
         <option value="2">2 (top + bottom)</option>
@@ -49,6 +56,10 @@
         <option value="4">4</option>
         <option value="5">5</option>
       </select>
+    </div>
+    <div class="row" id="tensionRow" style="display:none">
+      <label>Rope tension</label>
+      <input type="range" id="rTension" min="2" max="40" value="12" step="1"><span id="oTension">12</span>
     </div>
     <div class="row"><label>Wind</label><input type="range" id="rWind" min="0" max="150" value="40" step="1"><span id="oWind">40</span></div>
     <div class="row"><label>Wind angle</label><input type="range" id="rAngle" min="-75" max="75" value="0" step="1"><span id="oAngle">0°</span></div>

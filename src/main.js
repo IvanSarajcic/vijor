@@ -1,8 +1,9 @@
 import { createScene } from './Scene.js';
 import { Flag } from './Flag.js';
 import {
-  initParticles, stepVerlet, satisfyConstraints,
+  initParticles, stepVerlet, satisfyConstraints, satisfyTethers,
   adaptSubsteps, getSubsteps, DT, setGrav,
+  MOUNT_RINGS, MOUNT_HALYARD,
 } from './Cloth.js';
 import { computeWindForces, windForces, setWind, setAngle } from './Wind.js';
 
@@ -12,7 +13,9 @@ const flag = new Flag(scene);
 
 let numRings = 3;
 let stiffness = 15;
-initParticles(numRings);
+let mount = MOUNT_RINGS;
+let tension = 0.12;
+initParticles(numRings, mount, tension);
 
 let time = 0;
 let lastTimestamp = null;
@@ -29,6 +32,7 @@ function loop(timestamp) {
     computeWindForces(time + s * sdt);
     stepVerlet(sdt, windForces);
     satisfyConstraints(stiffness);
+    satisfyTethers();
   }
   time += DT;
 
@@ -48,11 +52,25 @@ bind('rAngle', 'oAngle', v => setAngle(v), '°');
 bind('rGrav',  'oGrav',  v => setGrav(v));
 bind('rStiff', 'oStiff', v => { stiffness = v; });
 
+function remount() {
+  flag.setMount(mount);
+  flag.setNumRings(numRings);
+  initParticles(numRings, mount, tension);
+}
+
+document.getElementById('sMount').addEventListener('change', e => {
+  mount = e.target.value;
+  document.getElementById('ringsRow').style.display = mount === MOUNT_HALYARD ? 'none' : '';
+  document.getElementById('tensionRow').style.display = mount === MOUNT_HALYARD ? '' : 'none';
+  remount();
+});
+
 document.getElementById('sRings').addEventListener('change', e => {
   numRings = +e.target.value;
-  flag.setNumRings(numRings);
-  initParticles(numRings);
+  remount();
 });
+
+bind('rTension', 'oTension', v => { tension = v / 100; remount(); });
 
 document.getElementById('flagUrlLoad').addEventListener('click', () => {
   const url = document.getElementById('flagUrl').value.trim();

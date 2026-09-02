@@ -20,18 +20,45 @@ export const pinned = new Uint8Array(vCount);
 
 export function vtx(c, r) { return r * (COLS + 1) + c; }
 
+export const MOUNT_RINGS = 'rings';
+export const MOUNT_HALYARD = 'halyard';
+
+// soft positional tethers: each solver pass, pull a vertex back toward a fixed
+// anchor by a per-axis factor (0 = free, 1 = rigid). { i, ax, ay, az, kx, ky, kz }
+export const tethers = [];
+
 export function getPinnedRows(n) {
   return Array.from({ length: n }, (_, i) => Math.round(i / (n - 1) * ROWS));
 }
 
-export function initParticles(numRings) {
-  const ps = new Set(getPinnedRows(numRings));
+export function initParticles(numRings, mount = MOUNT_RINGS, tension = 0.12) {
+  tethers.length = 0;
+  // halyard: only the top hoist corner is clipped tight; the rest hangs on the rope
+  const ps = mount === MOUNT_HALYARD ? new Set([0]) : new Set(getPinnedRows(numRings));
   for (let r = 0; r <= ROWS; r++) for (let c = 0; c <= COLS; c++) {
     const i = vtx(c, r);
     px[i] = ox[i] = (c / COLS) * FW;
     py[i] = oy[i] = -(r / ROWS) * FH + FH / 2;
     pz[i] = oz[i] = 0;
     pinned[i] = (c === 0 && ps.has(r)) ? 1 : 0;
+  }
+  if (mount === MOUNT_HALYARD) {
+    // bottom carabiner: tied by the halyard to the cleat at the pole base.
+    // tight along the pole line (x,y) so it can't drift or drop; looser
+    // out-of-plane (z) so the lower hoist can still lift and billow in wind.
+    const bi = vtx(0, ROWS);
+    tethers.push({ i: bi, ax: px[bi], ay: py[bi], az: pz[bi],
+                   kx: tension, ky: tension, kz: tension * 0.35 });
+  }
+}
+
+// pull tethered vertices toward their anchors — call once per solver pass
+export function satisfyTethers() {
+  for (let t = 0; t < tethers.length; t++) {
+    const th = tethers[t], i = th.i;
+    px[i] += (th.ax - px[i]) * th.kx;
+    py[i] += (th.ay - py[i]) * th.ky;
+    pz[i] += (th.az - pz[i]) * th.kz;
   }
 }
 
